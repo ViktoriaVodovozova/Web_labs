@@ -7,8 +7,8 @@ import { refreshStudentCache } from '../app/students/actions';
 
 const labels = {
   STUDENT_CREATED: 'Добавлен студент',
-  STUDENT_UPDATED: 'Данные студента обновлены',
-  STUDENT_DELETED: 'Студент удалён',
+  STUDENT_UPDATED: 'Обновлены данные студента',
+  STUDENT_DELETED: 'Удалён студент',
 };
 
 export default function RealtimeListener() {
@@ -20,6 +20,7 @@ export default function RealtimeListener() {
     let timer;
     let refreshTimer;
     let lastSeq;
+    let currentUserId;
 
     function refresh() {
       clearTimeout(refreshTimer);
@@ -37,12 +38,26 @@ export default function RealtimeListener() {
       lastSeq = event.seq;
       window.dispatchEvent(new Event('student-audit-update'));
       if (!labels[event.action]) return;
-      setToast(labels[event.action]);
+      refresh();
+      const student = event.action === 'STUDENT_DELETED'
+        ? event.before
+        : event.after;
+      const name = student?.fullName || `ID ${event.entityId}`;
+      const ownAction = currentUserId != null &&
+        event.actor?.id != null &&
+        String(event.actor.id) === String(currentUserId);
+      let message = `${labels[event.action]} «${name}»`;
+      if (!ownAction && event.actor?.role === 'ADMIN') {
+        message += ` другим администратором (${event.actor.username})`;
+      } else if (!ownAction) {
+        message += ` пользователем (${event.actor?.username || 'неизвестно'})`;
+      }
+      setToast(message);
       clearTimeout(timer);
       timer = setTimeout(() => setToast(null), 3000);
-      refresh();
     });
     client.on('hello', ({ user, lastSeq: latest }) => {
+      currentUserId = user.id;
       if (user.role === 'ADMIN' && lastSeq !== undefined && lastSeq !== latest) {
         refresh();
         window.dispatchEvent(new Event('student-audit-update'));

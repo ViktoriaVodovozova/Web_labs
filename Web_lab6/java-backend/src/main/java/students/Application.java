@@ -27,16 +27,29 @@ public class Application {
     }
 
     @Bean
-    CommandLineRunner createAdmin(UserRepository users, PasswordEncoder encoder,
-        @Value("${app.admin.password:}") String password) {
-        return args -> {
-            if (!password.isBlank() && !users.existsByUsername("admin")) {
-                if (password.length() < 8 || password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72)
-                    throw new IllegalArgumentException("Пароль администратора: от 8 символов до 72 байт");
-                users.save(new User("admin", "admin@example.com", encoder.encode(password), "ADMIN"));
-            }
-        };
-    }
+CommandLineRunner createAdmin(UserRepository users, PasswordEncoder encoder,
+    @Value("${app.admin.password:}") String password) {
+
+    return args -> {
+        if (!password.isBlank() && !users.existsByUsername("admin")) {
+            users.save(new User(
+                "admin",
+                "admin@example.com",
+                encoder.encode(password),
+                "ADMIN"
+            ));
+        }
+
+        if (!password.isBlank() && !users.existsByUsername("admin2")) {
+            users.save(new User(
+                "admin2",
+                "admin2@example.com",
+                encoder.encode(password),
+                "ADMIN"
+            ));
+        }
+    };
+}
 
 
     @Bean
