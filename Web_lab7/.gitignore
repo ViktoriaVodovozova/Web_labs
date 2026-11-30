@@ -1,0 +1,11 @@
+
+/.env
+
+# Telegram data and local build artifacts
+/result.json
+/exports/
+/frontend/node_modules/
+/frontend/.next/
+/node-realtime/node_modules/
+/node-realtime/data/
+/java-backend/target/
