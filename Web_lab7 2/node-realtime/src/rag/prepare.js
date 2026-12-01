@@ -25,7 +25,6 @@ export function splitText(text, size = CHUNK_SIZE, overlap = OVERLAP) {
     if (part) parts.push(part);
     if (end === chars.length) break;
     start = end - overlap;
-    // Не начинать новый фрагмент посередине слова, если рядом есть пробел.
     const boundary = start + Math.floor(overlap / 2);
     let candidate = start;
     while (candidate < boundary && candidate > 0 && !/\s/u.test(chars[candidate - 1])) candidate++;

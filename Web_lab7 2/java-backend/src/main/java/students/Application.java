@@ -26,28 +26,33 @@ public class Application {
         SpringApplication.run(Application.class, args);
     }
 
-    @Bean
+@Bean
 CommandLineRunner createAdmin(UserRepository users, PasswordEncoder encoder,
-    @Value("${app.admin.password:}") String password) {
+    @Value("${app.admin.password:}") String password,
+    JdbcTemplate jdbc) {
 
     return args -> {
-        if (!password.isBlank() && !users.existsByUsername("admin")) {
-            users.save(new User(
-                "admin",
-                "admin@example.com",
-                encoder.encode(password),
-                "ADMIN"
-            ));
+        if (password.isBlank()) return;
+
+        for (String username : List.of("admin", "admin2")) {
+
+            if (!users.existsByUsername(username)) {
+                users.save(new User(
+                    username,
+                    username + "@example.com",
+                    encoder.encode(password),
+                    "ADMIN"
+                ));
+            } else {
+                jdbc.update(
+                    "UPDATE app_users SET password_hash = ? WHERE username = ?",
+                    encoder.encode(password),
+                    username
+                );
+            }
         }
 
-        if (!password.isBlank() && !users.existsByUsername("admin2")) {
-            users.save(new User(
-                "admin2",
-                "admin2@example.com",
-                encoder.encode(password),
-                "ADMIN"
-            ));
-        }
+        System.out.println("Пароли администраторов обновлены");
     };
 }
 
